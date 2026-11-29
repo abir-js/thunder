@@ -11,7 +11,7 @@ const authRouter = express.Router();
 
 authRouter.post("/register", registerUserController);
 authRouter.post("/login", loginUserController);
-authRouter.post("/logout", logoutUserController);
+authRouter.post("/logout", authMiddleware, logoutUserController);
 authRouter.get("/me", authMiddleware, getMeController);
 
 export { authRouter };
