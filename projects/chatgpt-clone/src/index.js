@@ -1,5 +1,5 @@
 import "dotenv/config";
-import connectDB from "./configs/Database.js";
+import connectDB from "./configs/database/Database.js";
 
 import app from "./app.js";
 
