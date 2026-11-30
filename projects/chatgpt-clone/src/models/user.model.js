@@ -5,10 +5,15 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      minlength: 3,
+      maxlength: 50,
+      trim: true,
     },
 
     age: {
       type: Number,
+      min: 0,
+      max: 120,
     },
 
     email: {

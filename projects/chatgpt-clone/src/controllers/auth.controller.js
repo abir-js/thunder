@@ -1,6 +1,7 @@
 import userModel from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { loginUserSchema, registerUserSchema } from "../validators/user.validator.js";
 
 /**
  * Register a new user
@@ -10,7 +11,15 @@ import jwt from "jsonwebtoken";
  */
 const registerUserController = async (req, res) => {
   try {
-    const { name, email, password, age } = req.body;
+    const validationResult = registerUserSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({
+        message: "Validation error from zod",
+        errors: validationResult.error.issues[0].message,
+      });
+    }
+
+    const { name, email, age, password } = validationResult.data;
 
     const existingUser = await userModel.findOne({ email });
     if (existingUser) {
@@ -62,7 +71,16 @@ const registerUserController = async (req, res) => {
  */
 const loginUserController = async (req, res) => {
   try {
-    const { email, password } = req.body;
+
+    const validationResult = loginUserSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({
+        message: "Validation error from zod",
+        errors: validationResult.error.issues[0].message,
+      });
+    }
+
+    const { email, password } = validationResult.data;
 
     const user = await userModel.findOne({ email });
     if (!user) {
@@ -112,7 +130,7 @@ const loginUserController = async (req, res) => {
  * @param {Object} req - The request object
  * @param {Object} res - The response object
  * @returns {Object} - The response object
- */
+   */
 const logoutUserController = async (req, res) => {
   try {
     res.clearCookie("token", {
@@ -157,9 +175,49 @@ const getMeController = async (req, res) => {
   }
 };
 
+/**
+ * Get a public profile of a user by email
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @returns {Object} - The response object
+ */
+const publicProfileController = async (req, res) => {
+  try {
+    const { email } = req.query;
+    if (!email) {
+      return res
+        .status(400)
+        .json({ message: "Email query parameter is required" });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(email)) {
+      return res.status(400).json({ message: "Invalid email format" });
+    }
+
+    const user = await userModel.findOne({ email }).select("-password"); //(-password) Exclude the password field from the response
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        age: user.age,
+      },
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 export {
   registerUserController,
   loginUserController,
   logoutUserController,
   getMeController,
+  publicProfileController,
 };
