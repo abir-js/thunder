@@ -1,7 +1,8 @@
-import userModel from "../models/user.model.js";
+import mongoose from "mongoose";
+import userModel from "./user.model.js";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { loginUserSchema, registerUserSchema } from "../validators/user.validator.js";
+import generateToken from "../../utils/generateToken.js";
+import { loginUserSchema, registerUserSchema } from "./user.validator.js";
 
 /**
  * Register a new user
@@ -35,9 +36,7 @@ const registerUserController = async (req, res) => {
       password: hashedPassword,
     });
 
-    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1d",
-    });
+    const token = generateToken(newUser._id);
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -97,9 +96,7 @@ const loginUserController = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1d",
-    });
+    const token = generateToken(user._id);
 
     res.cookie("token", token, {
       httpOnly: true,

@@ -5,15 +5,15 @@ import {
   logoutUserController,
   getMeController,
   publicProfileController,
-} from "../controllers/auth.controller.js";
-import authMiddleware from "../middlewares/auth.middleware.js";
+} from "./user.controller.js";
+import authMiddleware from "../../middlewares/auth.middleware.js";
 
-const authRouter = express.Router();
+const userRouter = express.Router();
 
-authRouter.post("/register", registerUserController);
-authRouter.post("/login", loginUserController);
-authRouter.post("/logout", authMiddleware, logoutUserController);
-authRouter.get("/me", authMiddleware, getMeController);
-authRouter.get("/profile", publicProfileController); // public profile route
+userRouter.post("/register", registerUserController);
+userRouter.post("/login", loginUserController);
+userRouter.post("/logout", authMiddleware, logoutUserController);
+userRouter.get("/me", authMiddleware, getMeController);
+userRouter.get("/profile", publicProfileController); // public profile route
 
-export { authRouter };
+export { userRouter };

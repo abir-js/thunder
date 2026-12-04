@@ -1,5 +1,5 @@
-import Chat from "../models/chat.model.js";
-import Message from "../models/message.model.js";
+import Chat from "./chat.model.js";
+import Message from "../message/message.model.js";
 
 /**
  * @desc Get recent chats for the authenticated user
