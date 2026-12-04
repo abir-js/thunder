@@ -1,0 +1,21 @@
+
+@baseUrl = http://localhost:3000
+@chatId = 6b11feaa2eff513b43aef350
+
+###* Create Chat
+POST {{baseUrl}}/api/v1/chat/createchat HTTP/1.1
+Content-Type: application/json
+
+{
+    "model": "gpt-3.5-turbo"
+}
+
+###* Get Recent Chats
+GET {{baseUrl}}/api/v1/chat/getrecentchats HTTP/1.1
+
+###* Get Chat by ID
+GET {{baseUrl}}/api/v1/chat/getchatbyid/{{chatId}} HTTP/1.1
+
+###* Delete Chat
+DELETE {{baseUrl}}/api/v1/chat/deletechat/{{chatId}} HTTP/1.1
+
